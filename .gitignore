@@ -19,3 +19,11 @@ Makefile
 
 # Operating system files
 .DS_Store
+# Build files
+build/
+
+# Compiled executable
+MiniRenderer
+
+# Backup files
+*.save

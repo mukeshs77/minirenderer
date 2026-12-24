@@ -15,6 +15,7 @@ add_executable(MiniRenderer
     src/main.cpp
     src/Window.cpp
     src/Shader.cpp
+    src/Renderer.cpp
     external/glad/src/gl.c
 )
 
