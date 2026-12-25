@@ -1,4 +1,3 @@
-34
 
 #pragma once
 
@@ -8,25 +7,16 @@
 class Renderer
 {
 public:
+    Renderer(const float* vertices, std::size_t vertexCount);
 
-    // Constructor: creates GPU buffers
-    Renderer(
-        const float* vertices,
-        std::size_t vertexCount
-    );
-
-    // Destructor: releases GPU resources
     ~Renderer();
 
-    // Draw the triangle
     void draw() const;
 
-    // Prevent copying GPU resources
     Renderer(const Renderer&) = delete;
     Renderer& operator=(const Renderer&) = delete;
 
 private:
-
     GLuint m_VAO = 0;
     GLuint m_VBO = 0;
 

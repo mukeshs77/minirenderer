@@ -10,12 +10,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(OpenGL REQUIRED)
 find_package(glfw3 3.3 REQUIRED)
-
+find_package(glm CONFIG REQUIRED)
 add_executable(MiniRenderer
     src/main.cpp
     src/Window.cpp
     src/Shader.cpp
     src/Renderer.cpp
+    src/Camera.cpp
     external/glad/src/gl.c
 )
 
@@ -27,6 +28,7 @@ target_include_directories(MiniRenderer PRIVATE
 target_link_libraries(MiniRenderer PRIVATE
     glfw
     OpenGL::GL
+    glm::glm
     ${CMAKE_DL_LIBS}
 )
 
