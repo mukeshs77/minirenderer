@@ -375,8 +375,11 @@ while (!window.shouldClose())
     deltaTime = currentFrame - lastFrame;
     lastFrame = currentFrame;
 // Camera movement speed
-float cameraSpeed = 2.5f * deltaTime;
-
+//float cameraSpeed = 2.5f * deltaTime;
+// Hold Left Shift to sprint
+const bool sprinting =
+    glfwGetKey(window.getNativeWindow(), GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS;
+float cameraSpeed = (sprinting ? 8.0f : 4.5f) * deltaTime;
 // Get the right direction
 const float EYE_HEIGHT = 1.7f;
 const float ARENA_BOUND = 18.5f;
