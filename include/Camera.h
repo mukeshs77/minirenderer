@@ -17,6 +17,7 @@ public:
     Camera();
 
     glm::mat4 getViewMatrix() const;
+    glm::vec3 getHorizontalFront() const;
 
     void processMouseMovement(float xpos, float ypos);
 

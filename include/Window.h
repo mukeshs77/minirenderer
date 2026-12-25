@@ -50,4 +50,15 @@ private:
         int width,
         int height
     );
+// Handle keyboard input (e.g., ESC to quit)
+static void keyCallback(
+    GLFWwindow* window,
+    int key,
+    int scancode,
+    int action,
+    int mods
+);
+
+
 };
+

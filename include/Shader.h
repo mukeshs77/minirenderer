@@ -33,6 +33,10 @@ void setFloat(
     float value
 ) const;
 
+void setInt(
+    const std::string& name,
+    int value
+) const;
 
     Shader(const Shader&) = delete;
     Shader& operator=(const Shader&) = delete;

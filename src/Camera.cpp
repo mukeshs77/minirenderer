@@ -32,6 +32,18 @@ glm::mat4 Camera::getViewMatrix() const
     );
 }
 
+glm::vec3 Camera::getHorizontalFront() const
+{
+    glm::vec3 flatFront(Front.x, 0.0f, Front.z);
+    float len = glm::length(flatFront);
+    if (len < 0.0001f)
+    {
+        return glm::vec3(0.0f, 0.0f, -1.0f);
+    }
+    return flatFront / len;
+}
+
+
 void Camera::processMouseMovement(float xpos, float ypos)
 {
     if (firstMouse)

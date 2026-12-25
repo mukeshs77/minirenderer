@@ -87,6 +87,9 @@ Window::Window(
         framebufferSizeCallback
     );
 
+glfwSetKeyCallback(m_window, keyCallback);
+
+
     std::cout << "Window created successfully!\n";
 
     std::cout << "OpenGL Version: "
@@ -138,6 +141,24 @@ void Window::framebufferSizeCallback(
     int height
 )
 {
+    (void)window;
     glViewport(0, 0, width, height);
 }
 
+void Window::keyCallback(
+    GLFWwindow* window,
+    int key,
+    int scancode,
+    int action,
+    int mods
+)
+{
+    (void)scancode;
+    (void)mods;
+
+    if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
+    {
+        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+        glfwSetWindowShouldClose(window, GLFW_TRUE);
+   }
+}
