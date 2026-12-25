@@ -169,7 +169,13 @@ static void drawArch(
         drawLocalCube(seg);
     }
 }
-
+// Is the player inside this object's footprint (seen from above)?
+static bool hitsBox(const glm::vec3& pos, const ArenaBox& box)
+{
+    const float playerRadius = 0.35f;
+    return std::abs(pos.x - box.position.x) < box.scale.x * 0.5f + playerRadius &&
+           std::abs(pos.z - box.position.z) < box.scale.z * 0.5f + playerRadius;
+}
 
 int main()
 {
@@ -350,7 +356,15 @@ const ArenaBox arenaCylinders[] = {
     // Low energy-core plinth
     { { -4.5f, 0.6f,  4.0f },  { 3.0f, 1.2f, 3.0f }, { 0.16f, 0.68f, 0.82f } }
 };
-
+// Invisible collision boxes for the arch pillars (colour is unused)
+const ArenaBox archPillars[] = {
+    // Front arch
+    { { -4.5f,   1.75f,  1.5f },   { 0.9f, 3.5f, 0.9f }, { 0.0f, 0.0f, 0.0f } },
+    { {  4.5f,   1.75f,  1.5f },   { 0.9f, 3.5f, 0.9f }, { 0.0f, 0.0f, 0.0f } },
+    // Angled side arch
+    { { -7.525f, 1.5f,  -7.475f }, { 0.8f, 3.0f, 0.8f }, { 0.0f, 0.0f, 0.0f } },
+    { { -12.475f, 1.5f, -2.525f }, { 0.8f, 3.0f, 0.8f }, { 0.0f, 0.0f, 0.0f } }
+};
 
 // 7. Main rendering loop
 while (!window.shouldClose())
@@ -370,7 +384,7 @@ const float ARENA_BOUND = 18.5f;
 glm::vec3 worldUp(0.0f, 1.0f, 0.0f);
 glm::vec3 flatFront = camera.getHorizontalFront();
 glm::vec3 cameraRight = glm::normalize(glm::cross(flatFront, worldUp));
-
+const glm::vec3 oldPos = camera.Position;
 if (glfwGetKey(window.getNativeWindow(), GLFW_KEY_W) == GLFW_PRESS)
     camera.Position += flatFront * cameraSpeed;
 if (glfwGetKey(window.getNativeWindow(), GLFW_KEY_S) == GLFW_PRESS)
@@ -393,7 +407,22 @@ if (camera.Position.x >  ARENA_BOUND) camera.Position.x =  ARENA_BOUND;
 if (camera.Position.z < -ARENA_BOUND) camera.Position.z = -ARENA_BOUND;
 if (camera.Position.z >  ARENA_BOUND) camera.Position.z =  ARENA_BOUND;
 
+auto blocked = [&](const glm::vec3& p)
+{
+    for (const ArenaBox& b : arenaBoxes)     if (hitsBox(p, b)) return true;
+    for (const ArenaBox& b : arenaPyramids)  if (hitsBox(p, b)) return true;
+    for (const ArenaBox& b : arenaCylinders) if (hitsBox(p, b)) return true;
+    for (const ArenaBox& b : archPillars)    if (hitsBox(p, b)) return true;
+    return false;
+};
 
+const glm::vec3 newPos = camera.Position;
+
+// Test X and Z separately so you slide along walls instead of sticking
+if (blocked(glm::vec3(newPos.x, newPos.y, oldPos.z)))
+    camera.Position.x = oldPos.x;
+if (blocked(glm::vec3(camera.Position.x, newPos.y, newPos.z)))
+    camera.Position.z = oldPos.z;
 
             // Clear the screen
             glClearColor(0.04f, 0.06f, 0.10f, 1.0f);
