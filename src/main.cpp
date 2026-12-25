@@ -396,7 +396,7 @@ if (camera.Position.z >  ARENA_BOUND) camera.Position.z =  ARENA_BOUND;
 
 
             // Clear the screen
-            glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
+            glClearColor(0.04f, 0.06f, 0.10f, 1.0f);
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 

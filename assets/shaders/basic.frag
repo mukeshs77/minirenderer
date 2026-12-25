@@ -27,8 +27,8 @@ void main()
     // Specular
     float specularStrength = 0.35;
     vec3 viewDir = normalize(viewPos - FragPos);
-    vec3 reflectDir = reflect(-lightDir, norm);
-    float spec = pow(max(dot(viewDir, reflectDir), 0.0), 32.0);
+        vec3 halfwayDir = normalize(lightDir + viewDir);
+    float spec = pow(max(dot(norm, halfwayDir), 0.0), 64.0);
     vec3 specular = specularStrength * spec * lightColor;
     // Distance attenuation
     float lightDistance = length(lightPos - FragPos);
@@ -52,7 +52,12 @@ void main()
         baseColor = mix(objectColor, gridColor, gridMask * 0.45);
     }
 
-    vec3 litColor = (ambient + diffuse + specular) * baseColor;
+        // Dim blue fill light from one side
+    vec3 fillDir = normalize(vec3(-0.5, 0.3, 0.8));
+    float fillDiff = max(dot(norm, fillDir), 0.0);
+    vec3 fill = fillDiff * vec3(0.25, 0.35, 0.55);
+
+    vec3 litColor = (ambient + diffuse + fill + specular) * baseColor;
 
     // Subtle distance fog matching the background clear color
     float dist = length(viewPos - FragPos);
