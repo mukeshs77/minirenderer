@@ -10,7 +10,7 @@ uniform vec3 lightColor;
 uniform vec3 viewPos;
 uniform vec3 objectColor;
 uniform int useGrid;
-
+uniform int isGlowing;
 void main()
 {
     vec3 norm = normalize(Normal);
@@ -58,7 +58,11 @@ void main()
     vec3 fill = fillDiff * vec3(0.25, 0.35, 0.55);
 
     vec3 litColor = (ambient + diffuse + fill + specular) * baseColor;
-
+    if (isGlowing == 1)
+    {
+        // Mostly full colour, with slight shading so edges stay visible
+        litColor = objectColor * (0.85 + 0.25 * diff);
+    }
     // Subtle distance fog matching the background clear color
     float dist = length(viewPos - FragPos);
     float fogFactor = smoothstep(18.0, 42.0, dist);

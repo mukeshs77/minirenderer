@@ -18,6 +18,7 @@ struct ArenaBox
     glm::vec3 position;
     glm::vec3 scale;
     glm::vec3 color;
+    bool glow = false;
 };
 
 static void drawBox(
@@ -43,7 +44,9 @@ static void drawBox(
     shader.setMat4("model", model);
     shader.setMat4("view", view);
     shader.setMat4("projection", projection);
+    shader.setInt("isGlowing", box.glow ? 1 : 0);
     renderer.draw();
+    shader.setInt("isGlowing", 0);   // don't affect the next object
 }
 static std::vector<float> createCylinderVertices(int segments = 24)
 {
@@ -335,7 +338,7 @@ const ArenaBox arenaBoxes[] = {
     // Raised left cover block
     { { -7.0f, 1.0f, -2.0f }, { 2.5f, 2.0f, 2.5f },   { 0.25f, 0.28f, 0.33f } },
     // Tall right monolith
-    { { 7.5f, 2.5f, -9.0f },  { 1.6f, 5.0f, 1.6f },   { 0.18f, 0.62f, 0.78f } },
+    { { 7.5f, 2.5f, -9.0f },  { 1.6f, 5.0f, 1.6f },   { 0.18f, 0.62f, 0.78f },true },
     // Low front-right step
     { { 4.0f, 0.4f, 2.0f },   { 4.0f, 0.8f, 2.0f },   { 0.55f, 0.58f, 0.62f } }
 };
@@ -346,7 +349,7 @@ const ArenaBox arenaPyramids[] = {
     // Mid-arena marker pyramid
     { { 10.5f, 0.0f, -3.5f },  { 2.4f, 3.0f, 2.4f }, { 0.88f, 0.42f, 0.16f } },
     // Elevated beacon sitting on top of the central platform (top of platform is y = 0.5f)
-    { { 0.0f, 0.5f, -6.0f },   { 2.2f, 2.0f, 2.2f }, { 0.20f, 0.78f, 0.88f } }
+    { { 0.0f, 0.5f, -6.0f },   { 2.2f, 2.0f, 2.2f }, { 0.20f, 0.78f, 0.88f },true }
 };
 
 const ArenaBox arenaCylinders[] = {
@@ -354,7 +357,7 @@ const ArenaBox arenaCylinders[] = {
     { { -6.5f, 3.0f, -10.5f }, { 2.2f, 6.0f, 2.2f }, { 0.32f, 0.36f, 0.42f } },
     { {  6.5f, 3.0f, -10.5f }, { 2.2f, 6.0f, 2.2f }, { 0.32f, 0.36f, 0.42f } },
     // Low energy-core plinth
-    { { -4.5f, 0.6f,  4.0f },  { 3.0f, 1.2f, 3.0f }, { 0.16f, 0.68f, 0.82f } }
+    { { -4.5f, 0.6f,  4.0f },  { 3.0f, 1.2f, 3.0f }, { 0.16f, 0.68f, 0.82f },true }
 };
 // Invisible collision boxes for the arch pillars (colour is unused)
 const ArenaBox archPillars[] = {
