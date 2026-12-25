@@ -199,6 +199,7 @@ void Shader::setFloat(
     const std::string& name,
     float value
 ) const
+
 {
     GLint location = glGetUniformLocation(ID, name.c_str());
 
@@ -211,7 +212,13 @@ void Shader::setFloat(
 
     glUniform1f(location, value);
 }
-
+void Shader::setInt(
+    const std::string& name,
+    int value
+) const
+{
+    glUniform1i(glGetUniformLocation(ID, name.c_str()), value);
+}
 
 // Shader destructor
 Shader::~Shader()

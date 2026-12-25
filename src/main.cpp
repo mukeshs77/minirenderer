@@ -434,7 +434,9 @@ shader.setMat4("model", floorModel);
 shader.setMat4("view", view);
 shader.setMat4("projection", projection);
 
+shader.setInt("useGrid", 1);   // grid on for the floor
 floorRenderer.draw();
+shader.setInt("useGrid", 0);   // off for everything else
 
 for (const ArenaBox& box : arenaBoxes)
 {

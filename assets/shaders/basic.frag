@@ -30,7 +30,14 @@ void main()
     vec3 reflectDir = reflect(-lightDir, norm);
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), 32.0);
     vec3 specular = specularStrength * spec * lightColor;
+    // Distance attenuation
+    float lightDistance = length(lightPos - FragPos);
+    float attenuation = 1.0 / (1.0 + 0.007 * lightDistance
+                                   + 0.0015 * lightDistance * lightDistance);
+    float lightIntensity = 1.4;
 
+    diffuse *= attenuation * lightIntensity;
+    specular *= attenuation * lightIntensity;
     vec3 baseColor = objectColor;
 
     // Subtle procedural sci-fi floor grid in world XZ space
