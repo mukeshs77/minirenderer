@@ -39,7 +39,9 @@ static void drawBox(
     shader.use();
     shader.setVec3("lightPos", lightPos);
     shader.setVec3("lightColor", lightColor);
-    shader.setVec3("objectColor", box.color);
+        // Swings between 0.7 and 1.0 over time
+    float pulse = 0.85f + 0.15f * std::sin(static_cast<float>(glfwGetTime()) * 2.0f);
+    shader.setVec3("objectColor", box.glow ? box.color * pulse : box.color);
     shader.setVec3("viewPos", viewPos);
     shader.setMat4("model", model);
     shader.setMat4("view", view);
@@ -180,6 +182,12 @@ static bool hitsBox(const glm::vec3& pos, const ArenaBox& box)
            std::abs(pos.z - box.position.z) < box.scale.z * 0.5f + playerRadius;
 }
 
+// Height of the top surface of a cuboid or cylinder
+static float topOf(const ArenaBox& box)
+{
+    return box.position.y + box.scale.y * 0.5f;
+}
+
 int main()
 {
     std::cout << "Starting MiniRenderer...\n";
@@ -187,7 +195,7 @@ int main()
     try
     {
         // 1. Create the application window
-        Window window(800, 600, "MiniRenderer");
+        Window window(1920,1080, "MiniRenderer");
 
         // 2. Load the shaders
         Shader shader(
@@ -310,7 +318,7 @@ camera.Position = glm::vec3(0.0f, 1.7f, 8.0f);
         // 6. Create the perspective projection matrix
         glm::mat4 projection = glm::perspective(
             glm::radians(45.0f),
-            800.0f / 600.0f,
+            1920.0f / 1080.0f,
             0.1f,
             100.0f
         );
@@ -369,6 +377,10 @@ const ArenaBox archPillars[] = {
     { { -12.475f, 1.5f, -2.525f }, { 0.8f, 3.0f, 0.8f }, { 0.0f, 0.0f, 0.0f } }
 };
 
+float feetY = 0.0f;
+float velocityY = 0.0f;
+bool onGround = true;
+
 // 7. Main rendering loop
 while (!window.shouldClose())
 {
@@ -391,44 +403,70 @@ glm::vec3 worldUp(0.0f, 1.0f, 0.0f);
 glm::vec3 flatFront = camera.getHorizontalFront();
 glm::vec3 cameraRight = glm::normalize(glm::cross(flatFront, worldUp));
 const glm::vec3 oldPos = camera.Position;
-if (glfwGetKey(window.getNativeWindow(), GLFW_KEY_W) == GLFW_PRESS)
-    camera.Position += flatFront * cameraSpeed;
-if (glfwGetKey(window.getNativeWindow(), GLFW_KEY_S) == GLFW_PRESS)
-    camera.Position -= flatFront * cameraSpeed;
-if (glfwGetKey(window.getNativeWindow(), GLFW_KEY_A) == GLFW_PRESS)
-    camera.Position -= cameraRight * cameraSpeed;
-if (glfwGetKey(window.getNativeWindow(), GLFW_KEY_D) == GLFW_PRESS)
-    camera.Position += cameraRight * cameraSpeed;
-if (glfwGetKey(window.getNativeWindow(), GLFW_KEY_ESCAPE) == GLFW_PRESS)
+GLFWwindow* win = window.getNativeWindow();
+
+if (glfwGetKey(win, GLFW_KEY_W) == GLFW_PRESS) camera.Position += flatFront * cameraSpeed;
+if (glfwGetKey(win, GLFW_KEY_S) == GLFW_PRESS) camera.Position -= flatFront * cameraSpeed;
+if (glfwGetKey(win, GLFW_KEY_A) == GLFW_PRESS) camera.Position -= cameraRight * cameraSpeed;
+if (glfwGetKey(win, GLFW_KEY_D) == GLFW_PRESS) camera.Position += cameraRight * cameraSpeed;
+if (glfwGetKey(win, GLFW_KEY_ESCAPE) == GLFW_PRESS)
 {
-    glfwSetInputMode(window.getNativeWindow(), GLFW_CURSOR, GLFW_CURSOR_NORMAL);
-    glfwSetWindowShouldClose(window.getNativeWindow(), GLFW_TRUE);
+    glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+    glfwSetWindowShouldClose(win, GLFW_TRUE);
 }
 
+camera.Position.x = glm::clamp(camera.Position.x, -ARENA_BOUND, ARENA_BOUND);
+camera.Position.z = glm::clamp(camera.Position.z, -ARENA_BOUND, ARENA_BOUND);
 
-// Lock walking eye height and clamp inside the 40x40 arena floor
-camera.Position.y = EYE_HEIGHT;
-if (camera.Position.x < -ARENA_BOUND) camera.Position.x = -ARENA_BOUND;
-if (camera.Position.x >  ARENA_BOUND) camera.Position.x =  ARENA_BOUND;
-if (camera.Position.z < -ARENA_BOUND) camera.Position.z = -ARENA_BOUND;
-if (camera.Position.z >  ARENA_BOUND) camera.Position.z =  ARENA_BOUND;
-
+// An object blocks you only if its top is above your feet
 auto blocked = [&](const glm::vec3& p)
 {
-    for (const ArenaBox& b : arenaBoxes)     if (hitsBox(p, b)) return true;
-    for (const ArenaBox& b : arenaPyramids)  if (hitsBox(p, b)) return true;
-    for (const ArenaBox& b : arenaCylinders) if (hitsBox(p, b)) return true;
-    for (const ArenaBox& b : archPillars)    if (hitsBox(p, b)) return true;
+    for (const ArenaBox& b : arenaBoxes)     if (hitsBox(p, b) && topOf(b) > feetY + 0.05f) return true;
+    for (const ArenaBox& b : arenaCylinders) if (hitsBox(p, b) && topOf(b) > feetY + 0.05f) return true;
+    for (const ArenaBox& b : archPillars)    if (hitsBox(p, b) && topOf(b) > feetY + 0.05f) return true;
+    for (const ArenaBox& b : arenaPyramids)  if (hitsBox(p, b)) return true;  // can't stand on these
     return false;
 };
 
 const glm::vec3 newPos = camera.Position;
-
-// Test X and Z separately so you slide along walls instead of sticking
 if (blocked(glm::vec3(newPos.x, newPos.y, oldPos.z)))
     camera.Position.x = oldPos.x;
 if (blocked(glm::vec3(camera.Position.x, newPos.y, newPos.z)))
     camera.Position.z = oldPos.z;
+
+// Jump: only when standing on something
+if (glfwGetKey(win, GLFW_KEY_SPACE) == GLFW_PRESS && onGround)
+    velocityY = 7.0f;
+
+// Gravity
+const float dt = std::fmin(deltaTime, 0.05f);
+velocityY -= 18.0f * dt;
+const float nextFeetY = feetY + velocityY * dt;
+
+// Find the highest surface underneath you
+float groundY = 0.0f;
+auto checkSupport = [&](const ArenaBox& b)
+{
+    if (hitsBox(camera.Position, b) && topOf(b) <= feetY + 0.05f && topOf(b) > groundY)
+        groundY = topOf(b);
+};
+for (const ArenaBox& b : arenaBoxes)     checkSupport(b);
+for (const ArenaBox& b : arenaCylinders) checkSupport(b);
+
+// Land, or keep falling
+onGround = nextFeetY <= groundY;
+if (onGround)
+{
+    feetY = groundY;
+    velocityY = 0.0f;
+}
+else
+{
+    feetY = nextFeetY;
+}
+
+camera.Position.y = feetY + EYE_HEIGHT;
+
 
             // Clear the screen
             glClearColor(0.04f, 0.06f, 0.10f, 1.0f);
